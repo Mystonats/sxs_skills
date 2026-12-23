@@ -604,3 +604,13 @@ footer .small { font-size: 12.5px; }
 @media (prefers-reduced-motion: no-preference) {
   .card, .cls, .fgroup button, .theme { transition: border-color .12s, background .12s, box-shadow .12s, color .12s; }
 }
+
+.cls b, .sk-title { overflow-wrap: anywhere; }
+.cls .preview-label {
+  display: block; margin-top: 3px; font-size: 10px; font-weight: 600;
+  color: var(--accent); overflow-wrap: anywhere;
+}
+.badge.preview-label, .preview-note {
+  background: var(--accent-bg); color: var(--accent); border-color: var(--accent);
+}
+.preview-note { padding: 8px 12px; font-size: 13px; border-radius: 6px; }

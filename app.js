@@ -141,7 +141,7 @@
       "brand.sub": "Skill Wiki",
       "page.h1": "Skill Wiki",
       "page.lede": "Every skill in the game, grouped by the class that unlocks it.",
-      "patch.note": "November 24 patch (version 150, pre-download) · Triune Salvo and Eclipse Pursuit reworked (Global text pending); rank-8 classes have no Global date yet.",
+      "patch.note": "Version 173 · Rank 9 is in development. Preview 48 skills with provisional names and translations.",
       "skill.pending": "Effect text is not localized yet.",
       "how.1": "Pick a class on the tree",
       "how.2": "Find a skill by name or filter",
@@ -156,6 +156,7 @@
       "lang.group": "Language",
       "empty": "No skill matches those filters.",
       "foot.fan": "Fan-made and unofficial. Not affiliated with the developers of Sword X Staff.",
+      preview: "In development", previewNote: "Rank 9 is in development. Names and effects may change. Missing Global text uses fan translations from Chinese.",
       all: "All", rank: "Rank", active: "Technique", passive: "Charm",
       warriorTree: "Warrior advancement tree", mageTree: "Mage advancement tree",
       count: function (n) { return n === 1 ? "1 skill" : n + " skills"; },
@@ -181,7 +182,7 @@
       "brand.sub": "Fähigkeiten-Wiki",
       "page.h1": "Fähigkeiten-Wiki",
       "page.lede": "Alle Fähigkeiten des Spiels, nach der freischaltenden Klasse gruppiert.",
-      "patch.note": "Patch vom 24. November (Version 150, Pre-Download) · Triune Salvo und Eclipse Pursuit überarbeitet (Global-Text fehlt noch); Rang-8-Klassen haben noch keinen Global-Termin.",
+      "patch.note": "Version 173 · Rang 9 ist in Entwicklung. Die Vorschau zeigt 48 Fähigkeiten mit vorläufigen Namen und Übersetzungen.",
       "skill.pending": "Der Effekttext ist noch nicht übersetzt.",
       "how.1": "Wähle eine Klasse im Baum",
       "how.2": "Finde eine Fähigkeit per Name oder Filter",
@@ -196,6 +197,7 @@
       "lang.group": "Sprache",
       "empty": "Keine Fähigkeit passt zu diesen Filtern.",
       "foot.fan": "Fan-Projekt, inoffiziell. Nicht mit den Entwicklern von Sword X Staff verbunden.",
+      preview: "In Entwicklung", previewNote: "Rang 9 ist in Entwicklung. Namen und Effekte können sich ändern. Fehlende Global-Texte wurden inoffiziell aus dem Chinesischen übersetzt.",
       all: "Alle", rank: "Rang", active: "Technik", passive: "Charme",
       warriorTree: "Aufstiegsbaum Krieger", mageTree: "Aufstiegsbaum Magier",
       count: function (n) { return n === 1 ? "1 Fähigkeit" : n + " Fähigkeiten"; },
@@ -320,7 +322,7 @@
     });
   });
 
-  /* Base -> its two lineages, each an ordered rank 2..7 chain. A lineage is
+  /* Base -> its two lineages, each an ordered rank 2..9 chain. A lineage is
      identified by `cls`, which every skill above rank 1 carries. */
   var LINEAGES = {};
   BASES.forEach(function (b) {
@@ -384,6 +386,8 @@
     if (state.q) {
       var q = state.q;
       if (norm(s.name).indexOf(q) < 0 && norm(s.name_de).indexOf(q) < 0 &&
+          norm(className(s.promo)).indexOf(q) < 0 &&
+          norm(t("rank") + " " + s.tier).indexOf(q) < 0 &&
           norm(pick(s, "desc")).indexOf(q) < 0) return false;
     }
     return true;
@@ -398,7 +402,7 @@
   var sheet = document.getElementById("sheet");
 
   /* The in-game Class screen stacks ranks upward: the base class sits at the
-     bottom and branches into its two lineages, which climb to rank 7. Columns
+     bottom and branches into its two lineages, which climb to rank 9. Columns
      are lineages, rows are ranks, and the connectors are CSS borders drawn in
      the head-room each cell reserves. */
   function renderTree() {
@@ -473,6 +477,7 @@
     b.type = "button";
     b.appendChild(el("b", null, className(p)));
     b.appendChild(el("i", null, t("rank") + " " + classRank(p)));
+    if (D.professions[p].preview) b.appendChild(el("span", "preview-label", t("preview")));
     b.setAttribute("aria-pressed", state.cls === p);
     b.onclick = function () {
       state.cls = (state.cls === p ? "all" : p);
@@ -508,7 +513,7 @@
   function badge(cls, txt) { return el("span", "badge " + cls, txt); }
 
   function card(s) {
-    var b = el("button", "card " + s.rarity);
+    var b = el("button", "card " + (s.rarity || "preview"));
     b.type = "button";
     if (s.img) {
       var img = new Image();
@@ -521,7 +526,8 @@
     var snip = pick(s, "desc");
     if (snip) body.appendChild(el("span", "snip", snip));
     var meta = el("span", "sk-meta");
-    meta.appendChild(badge(s.rarity, s.rarity));
+    if (s.preview) meta.appendChild(badge("preview-label", t("preview")));
+    if (s.rarity) meta.appendChild(badge(s.rarity, s.rarity));
     meta.appendChild(badge("", t(s.kind)));
     if (s.element) meta.appendChild(badge("el " + s.element, t("el" + s.element)));
     body.appendChild(meta);
@@ -878,7 +884,7 @@
   function openSheet(s, redraw) {
     if (!opened) lastFocus = document.activeElement;
     opened = s;
-    var q = qualityCode();
+    var q = s.preview ? null : qualityCode();
     sheet.className = "sheet sk-q-" + (q || "None");
     sheet.innerHTML = "";
 
@@ -901,7 +907,7 @@
     var col = el("div", "sk-meta-col");
     col.appendChild(el("div", "sk-kind", t(s.kind)));
     col.appendChild(el("div", "sk-quality",
-      (!q || q === "None") ? t("rankNone") : qualityName(q)));
+      s.preview ? t("preview") : (!q || q === "None") ? t("rankNone") : qualityName(q)));
     if (s.tag) col.appendChild(el("span", "sk-tag " + s.tag, tagLabel(s.tag)));
     hero.appendChild(col);
     var art = el("div", "sk-art");
@@ -911,7 +917,7 @@
       art.appendChild(im);
     }
     hero.appendChild(art);
-    hero.appendChild(el("div", "sk-level-cap",
+    if (!s.preview) hero.appendChild(el("div", "sk-level-cap",
       t("levelN").replace("{n}", String(build.level))));
     sheet.appendChild(hero);
 
@@ -920,13 +926,14 @@
     var row = el("div", "sk-row");
     var b = board(s);
     if (b) row.appendChild(b);
-    var stats = statsPanel(s);
+    var stats = s.preview ? null : statsPanel(s);
     if (stats) row.appendChild(stats);
     if (row.childNodes.length) info.appendChild(row);
 
     /* desc_html is pre-escaped by the generator; only .sk-c spans are markup */
     var d = el("p", "sk-desc");
     d.innerHTML = pick(s, "desc_html") || escapeText(pick(s, "desc") || t("skill.pending"));
+    if (s.preview) info.appendChild(el("p", "preview-note", t("previewNote")));
     info.appendChild(d);
 
     var kv = el("dl", "sk-kv");

@@ -1,11 +1,13 @@
 # Sword X Staff — Skill Wiki
 
-A searchable reference for every skill in **Sword X Staff**: all 328 skills
-across the 26 professions and 7 class-change tiers, with icon, rarity,
+A searchable reference for 424 skills in **Sword X Staff**
+across 34 professions and 9 class-change tiers, with icon, rarity,
 element, type and full effect text — plus the grid diagram showing an active
 skill's range and area of effect.
 
 Available in **English and German**.
+
+Rank 9 is in development. Its 48 skills use provisional translations where Global text is missing. Rarity and scaling are omitted until verified.
 
 ## Read it online
 
